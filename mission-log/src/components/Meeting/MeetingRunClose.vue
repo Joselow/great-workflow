@@ -242,12 +242,15 @@ watch(nextSteps, () => {
       </div>
     </div>
 
-    <div v-if="canFinish" class="mt-10 flex justify-end">
+    <div v-if="canFinish" class="mt-16 flex justify-end">
       <button
         type="button"
-        class="inline-flex cursor-pointer items-center rounded-md border border-emerald-600/40 bg-emerald-500/15 px-3 py-1.5 text-sm font-semibold text-emerald-800 dark:text-emerald-200"
+        class="inline-flex cursor-pointer items-center gap-1 
+        rounded-md border border-emerald-600/40 bg-emerald-500/15 
+        px-6 py-1.5 text-lg font-semibold text-emerald-800 dark:text-emerald-200"
         @click="emit('finish')"
       >
+        <span class="material-symbols-outlined align-middle">check</span>
         Finalizar
       </button>
     </div>

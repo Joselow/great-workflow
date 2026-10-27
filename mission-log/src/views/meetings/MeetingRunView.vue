@@ -427,9 +427,7 @@ watch(finishOpen, (open) => {
       @confirm="handleFinish"
     >
       <p class="mt-1 text-center text-sm text-gray-500 dark:text-gray-400">
-        {{ pausedForFinish
-          ? 'El tiempo ya está detenido. Confirmar deja la reunión ejecutada. Cancelar continúa el contador.'
-          : 'Se guarda el tiempo y la reunión queda ejecutada.' }}
+        Se guarda el tiempo y la reunión se marca como ejecutada.
       </p>
     </ConfirmModal>
   </div>
