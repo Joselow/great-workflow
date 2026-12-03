@@ -80,10 +80,6 @@ const openPublicCard = (id: string) => {
     }).href, '_blank', 'noopener,noreferrer')
 }
 
-const openNew = () => {
-  void router.push({ name: 'newCard' })
-}
-
 const goPrev = () => {
   if (!canPrev.value) return
   page.value -= 1

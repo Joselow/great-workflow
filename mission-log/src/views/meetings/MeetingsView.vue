@@ -56,10 +56,6 @@ const handleFiltersUpdate = (next: MeetingDateFilters) => {
   void loadMeetings()
 }
 
-const openNew = () => {
-  void router.push({ name: 'newMeeting' })
-}
-
 const openMeeting = (meeting: MeetingListItem) => {
   void router.push({ name: 'editMeeting', params: { id: meeting.id } })
 }
