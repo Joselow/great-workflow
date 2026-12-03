@@ -109,17 +109,15 @@ cards_stack
         Cards
       </h1>
 
-      <button
-        type="button"
+      
+      <router-link
+        :to="{ name: 'newCard' }"
         class="cursor-pointer rounded-md bg-brand-orange hover:bg-brand-orange text-white text-xs font-semibold px-6 py-1.5 transition-colors"
-        @click="openNew"
       >
-        <span class="material-symbols-outlined align-middle" 
-          style="font-size: 18px;">
-          add_card
-        </span>
+        <span class="material-symbols-outlined align-middle" style="font-size: 18px;">add_card</span>
         Nueva card
-      </button>
+      </router-link>
+
     </div>
 
     <CardListFilters

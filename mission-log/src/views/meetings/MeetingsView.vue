@@ -90,14 +90,13 @@ void getActionTemplates()
         <span class="material-symbols-outlined align-middle">co_present</span>
         Reuniones
       </h1>
-      <button
-        type="button"
+      <router-link
+        :to="{ name: 'newMeeting' }"
         class="cursor-pointer rounded-md bg-brand-orange text-white text-xs font-semibold px-6 py-1.5"
-        @click="openNew"
       >
         <span class="material-symbols-outlined align-middle" style="font-size: 18px;">add</span>
         Nueva reunión
-      </button>
+      </router-link>
     </div>
 
     <MeetingDateFiltersControl

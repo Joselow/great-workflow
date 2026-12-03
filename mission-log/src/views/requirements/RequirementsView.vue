@@ -5,6 +5,8 @@ import CommonLoader from '@/commons/CommonLoader.vue'
 import RequirementForm from '@/components/Requirement/RequirementForm.vue'
 import RequirementList from '@/components/Requirement/RequirementList.vue'
 import RequirementTasksModal from '@/components/Requirement/RequirementTasksModal.vue'
+import ScrollToTop from '@/commons/ScrollToTop.vue'
+
 
 import { useActionTemplate } from '@/composables/useActionTemplate'
 import { useRequirement } from '@/composables/useRequirement'
@@ -147,5 +149,7 @@ const onDeleteRequirement = async (requirement: Requirement) => {
         />
       </template>
     </div>
+
+    <ScrollToTop />
   </div>
 </template>

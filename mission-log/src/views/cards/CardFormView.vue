@@ -6,6 +6,8 @@ import ConfirmModal from '@/commons/ConfirmModal.vue'
 import DangerZone from '@/commons/DangerZone.vue'
 import CardForm from '@/components/Card/CardForm.vue'
 import NotFoundView from '@/views/NotFoundView.vue'
+import ScrollToTop from '@/commons/ScrollToTop.vue'
+
 
 import { projectStore } from '@/store/projectStore'
 import { useCard } from '@/composables/useCard'
@@ -231,5 +233,8 @@ const handleConfirmDelete = async (id: string) => {
       :loading="loading"
       @confirm="handleConfirmDelete"
     />
+
+    <ScrollToTop />
+
   </div>
 </template>
