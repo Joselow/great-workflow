@@ -116,16 +116,18 @@ const onSave = async () => {
   if (!projectId || loading.value) return
   if (!draft.value.name.trim()) return
 
-  if (editingId.value) {
-    const result = await updateTask(editingId.value, draft.value)
+  const targetId = editingId.value
+
+  if (targetId && draft.value.id === targetId) {
+    const result = await updateTask(targetId, draft.value)
     if (!result.success) return
-    resetDraft()
   } else {
+    editingId.value = null
     const result = await createTask(draft.value, { projectId })
     if (!result.success) return
-    resetDraft()
   }
 
+  resetDraft()
   await loadTasks(projectId)
 }
 
@@ -184,6 +186,7 @@ const filterClass = (active: boolean) => active
           :requirements="requirements"
           :saving="loading"
           @save="onSave"
+          @cancel="resetDraft"
         />
 
         <div class="flex min-w-0 flex-col gap-3">
