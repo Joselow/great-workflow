@@ -5,7 +5,7 @@ import ActionTemplateButton from '@/components/ActionTemplate/ActionTemplateButt
 import ConfirmModal from '@/commons/ConfirmModal.vue'
 import { useMeeting } from '@/composables/useMeeting'
 import { applyActionTemplate } from '@/helpers/applyActionTemplate'
-import { generateMeetingSummary } from '@/helpers/meetingSummary'
+import { useMeetingSummary } from '@/composables/useMeetingSummary'
 
 import type { ActionTemplate } from '@/interfaces/actionTemplate'
 import type { MeetingListItem } from '@/interfaces/meeting'
@@ -37,6 +37,7 @@ const formatDate = (value: string) => {
 }
 
 const { getMeetingById } = useMeeting()
+const { buildMeetingSummary } = useMeetingSummary()
 const confirmOpen = ref(false)
 const pendingDelete = ref<MeetingListItem | null>(null)
 const applyingId = ref<string | null>(null)
@@ -46,10 +47,14 @@ const applyMeetingTemplate = async (meeting: MeetingListItem, template: ActionTe
   applyingId.value = meeting.id
 
   const { success, data } = await getMeetingById(meeting.id)
-  applyingId.value = null
-  if (!success || !data) return
+  if (!success || !data) {
+    applyingId.value = null
+    return
+  }
 
-  const entity = generateMeetingSummary({
+  const entity = await buildMeetingSummary({
+    id: data.id,
+    projectId: data.projectId,
     title: data.title,
     projectName: meeting.project?.name ?? '',
     date: data.date,
@@ -59,8 +64,18 @@ const applyMeetingTemplate = async (meeting: MeetingListItem, template: ActionTe
     issues: data.issues,
     participants: data.participants,
     nextSteps: data.logs.filter((log) => log.source === 'meeting'),
+    additionalInfo: data.additionalInfo,
+    platform: data.platform,
+    meetingUrl: data.meetingUrl,
+    accessDetails: data.accessDetails,
+    duration: data.duration,
+    executed: data.executed,
+    objectiveAchieved: data.objectiveAchieved,
+    summary: data.summary,
+    lessons: data.lessons,
   })
 
+  applyingId.value = null
   await applyActionTemplate(template, entity)
 }
 

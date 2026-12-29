@@ -22,7 +22,7 @@ import { templatesForModule } from '@/helpers/actionTemplateText'
 import { useShowStates } from '@/composables/useShowStates'
 import { errorToast, successToast } from '@/composables/useAlerts'
 import { textDataStore } from '@/store/textDataStore'
-import { generateMeetingSummary } from '@/helpers/meetingSummary'
+import { useMeetingSummary } from '@/composables/useMeetingSummary'
 
 import { COLOR_ISSUE, DEFAULT_PROJECT_COLOR } from '@/constants/projectColors'
 import { cardSurfaceStyle, isLightHex } from '@/helpers/cardColor'
@@ -44,12 +44,14 @@ const router = useRouter()
 const { activeProject, projects } = projectStore
 const { ensureProjects } = useProject()
 const { createMeeting, getMeetingById, updateMeeting, qualifyMeeting, deleteMeeting, loading } = useMeeting()
+const { buildMeetingSummary } = useMeetingSummary()
 const { templates, getActionTemplates } = useActionTemplate()
 const meetingTemplates = computed(() => templatesForModule(templates.value, 'meeting'))
 void getActionTemplates()
 const { modalConfirm, onModalConfirm, offModalConfirm } = useShowStates('modalConfirm')
 
 const draft = ref<MeetingDraft | null>(null)
+const savedDuration = ref<number | null>(null)
 const persistedProjectId = ref<string | null>(null)
 const notFound = ref(false)
 const qualificationMounted = ref(false)
@@ -146,6 +148,7 @@ const startView = async () => {
 
   if (!id) {
     draft.value = emptyDraft()
+    savedDuration.value = null
     persistedProjectId.value = null
     return
   }
@@ -177,6 +180,7 @@ const startView = async () => {
     objectiveAchieved: data.objectiveAchieved,
     ...logisticsDraft(data),
   }
+  savedDuration.value = data.duration
   persistedProjectId.value = data.projectId
 }
 
@@ -247,6 +251,7 @@ const handleConfirmSave = async () => {
       lessons: data.lessons,
       ...logisticsDraft(data),
     }
+    savedDuration.value = data.duration
     persistedProjectId.value = data.projectId
     offModalConfirm()
     return
@@ -264,6 +269,7 @@ const handleConfirmSave = async () => {
     nextSteps: nextStepsFromLogs(data.logs),
     ...logisticsDraft(data),
   }
+  savedDuration.value = data.duration
   persistedProjectId.value = data.projectId
   offModalConfirm()
   await router.replace({ name: 'editMeeting', params: { id: data.id } })
@@ -277,11 +283,13 @@ const focusEditor = (editor: InstanceType<typeof RichTextEditor> | null, event: 
   editor?.focus()
 }
 
-const currentMeetingSummary = () => {
+const currentMeetingSummary = async () => {
   if (!draft.value) return ''
 
   const projectName = projects.value.find((project) => project.id === draft.value?.projectId)?.name ?? ''
-  return generateMeetingSummary({
+  return buildMeetingSummary({
+    id: draft.value.id,
+    projectId: persistedProjectId.value,
     title: draft.value.title,
     projectName,
     date: draft.value.date,
@@ -291,13 +299,22 @@ const currentMeetingSummary = () => {
     issues: draft.value.issues,
     participants: draft.value.participants,
     nextSteps: draft.value.nextSteps,
+    additionalInfo: draft.value.additionalInfo,
+    platform: draft.value.platform,
+    meetingUrl: draft.value.meetingUrl,
+    accessDetails: draft.value.accessDetails,
+    duration: savedDuration.value,
+    executed: draft.value.executed,
+    objectiveAchieved: draft.value.objectiveAchieved,
+    summary: draft.value.summary,
+    lessons: draft.value.lessons,
   })
 }
 
 const copyMeetingSummary = async () => {
   if (!draft.value) return
 
-  const text = currentMeetingSummary()
+  const text = await currentMeetingSummary()
   textDataStore.setTextData(text, 'markdown')
 
   try {
@@ -312,8 +329,10 @@ const copyMeetingSummary = async () => {
 
 }
 
-const applyMeetingTemplate = (template: ActionTemplate) => {
-  void applyActionTemplate(template, currentMeetingSummary())
+const applyMeetingTemplate = async (template: ActionTemplate) => {
+  const text = await currentMeetingSummary()
+  if (!text) return
+  void applyActionTemplate(template, text)
 }
 
 const openRun = () => {
@@ -336,6 +355,7 @@ const handleQualify = async (payload: MeetingQualificationPayload) => {
   draft.value.objectiveAchieved = data.objectiveAchieved
   draft.value.summary = data.summary
   draft.value.lessons = data.lessons
+  savedDuration.value = data.duration
   qualificationOpen.value = false
 }
 
@@ -693,7 +713,7 @@ const handleConfirmDelete = async (id: string) => {
         >
           <span class="material-symbols-outlined align-middle" style="font-size: 18px;">save</span>
           {{ 
-            draft.id ? 'Guardar cambios' : 'Crear reunión'
+            draft.id ? 'Actualizar reunión' : 'Crear reunión'
           }}
         </button>
       </div>
