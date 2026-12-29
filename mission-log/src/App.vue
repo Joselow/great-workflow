@@ -3,6 +3,7 @@ import { computed, defineAsyncComponent, onMounted, onUnmounted } from 'vue';
 import { RouterView, useRoute } from 'vue-router';
 
 import Header from './components/Header.vue';
+import DailyPhraseModal from './components/DailyPhraseModal.vue';
 import ToastLauncher from './commons/ToastLauncher.vue';
 import SideBarText from './commons/SideBarText.vue';
 import FullScreenLoader from './commons/FullScreenLoader.vue';
@@ -59,6 +60,7 @@ onUnmounted(() => {
       </div>
 
       <KeyboardShortcutsModal v-if="helpOpen" />
+      <DailyPhraseModal />
     </template>
 
     <RouterView v-else />
